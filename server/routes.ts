@@ -2,7 +2,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { searchSchema } from "@shared/schema";
+import { searchSchema } from "../shared/schema";
 import { getJson } from "serpapi";
 import xlsx from "node-xlsx";
 
@@ -14,13 +14,13 @@ export async function registerRoutes(
   app.post("/api/leads/search", async (req, res) => {
     try {
       const { niche, city, apiKey } = searchSchema.parse(req.body);
-      
+
       // Use provided key or fallback to environment variable
       const SERP_API_KEY = apiKey || process.env.SERP_API_KEY;
 
       if (!SERP_API_KEY) {
-        return res.status(400).json({ 
-          message: "API Key is required. Please provide it in the form or set SERP_API_KEY env var." 
+        return res.status(400).json({
+          message: "API Key is required. Please provide it in the form or set SERP_API_KEY env var."
         });
       }
 
@@ -45,7 +45,7 @@ export async function registerRoutes(
 
       const results = await searchGoogleMaps(params);
       const places = results.local_results || [];
-      
+
       const leads = [];
 
       for (const place of places) {
@@ -59,7 +59,7 @@ export async function registerRoutes(
             niche,
             city
           };
-          
+
           // Store in DB (optional, but good for history)
           // await storage.createLead(lead); 
           leads.push(lead);
@@ -77,7 +77,7 @@ export async function registerRoutes(
   app.post("/api/leads/export", async (req, res) => {
     try {
       const leads = req.body; // Expecting array of leads
-      
+
       if (!Array.isArray(leads) || leads.length === 0) {
         return res.status(400).json({ message: "No data to export" });
       }

@@ -1,5 +1,5 @@
 
-import { leads, type InsertLead, type Lead } from "@shared/schema";
+import { leads, type InsertLead, type Lead } from "../shared/schema";
 import { db } from "./db";
 
 export interface IStorage {

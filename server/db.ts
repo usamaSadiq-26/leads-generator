@@ -1,15 +1,16 @@
 
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
-import * as schema from "@shared/schema";
+import * as schema from "../shared/schema";
 
 const { Pool } = pg;
 
-if (!process.env.DATABASE_URL) {
-  throw new Error(
-    "DATABASE_URL must be set. Did you forget to provision a database?",
-  );
-}
+export const pool = new Pool({
+  connectionString: process.env.DATABASE_URL || "postgres://postgres:postgres@localhost:5432/postgres",
+});
 
-export const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+// Using a default fallback connection string to prevent crash on startup,
+// but operations will fail if DATABASE_URL is not actually set.
+// We'll handle connection errors gracefully in storage.
+
 export const db = drizzle(pool, { schema });
